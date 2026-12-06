@@ -1,0 +1,37 @@
+// Idea 5 — Cachorro en casa. Guion: Guiones/5 - Cachorro.txt
+import { Idea } from "../motor/idea";
+
+export const IDEA: Idea = {
+  titulo: "Nunca dejes a tu cachorro solo su primera noche",
+  subir: "Nunca dejes a tu cachorro solo su primera noche 🐶",
+  tags: "#cachorro #perros #mascotas #shorts",
+  animal: "perro",
+  cuantos: 1,
+  recinto: "ninguno",
+  musica: "tranquilo",
+  momentos: [
+    { en: "cama", pon: "cama-perro", donde: [0, -0.45] },
+    { en: ["casa", 2], uno: { donde: [0, -0.1] } },
+    { en: "noche", noche: true },
+    { en: "llora", problema: "ruido", donde: [0, -0.1], uno: { accion: "temblar" } },
+    { en: "hermanos", problema: "corazon", donde: [0, -0.1] },
+    { en: "manta", pon: "manta", donde: [0.05, -0.4] },
+    { en: "madre", uno: { donde: [0, -0.4], accion: "dormir" } },
+    { en: ["eso es", 1], nombre: "la manta" },
+    { en: "pis", noche: false, uno: { donde: [0.8, 0.5], accion: "nada" } },
+    { en: "toda", problema: "agua", donde: [0.8, 0.5] },
+    { en: "empapador", pon: "empapador", donde: [0.95, 0.75] },
+    { en: ["eso es", 2], nombre: "el rincón del pis" },
+    { en: "muerde", uno: { donde: [-0.8, 0.3] }, problema: "alerta", donde: [-0.8, 0.3] },
+    { en: "dientes", problema: "dolor", donde: [-0.8, 0.3] },
+    { en: "mordedor", pon: "mordedor-perro", donde: [-0.55, 0.45] },
+    { en: "encías", uno: { donde: [-0.6, 0.3], accion: "comer" } },
+    { en: ["eso es", 3], nombre: "el mordedor" },
+    { en: "escapa", uno: { donde: [1, 1], accion: "contento" }, problema: "alerta", donde: [1, 1] },
+    { en: "parque", pon: "parque", donde: [0, 0] },
+    { en: "agua", pon: "cuenco-agua", donde: [0.35, 0.25] },
+    { en: "juguetes", pon: "pelota", donde: [-0.35, 0.35] },
+    { en: "dentro", uno: { donde: [0, 0.1], accion: "nada" } },
+    { en: ["eso es", 4], nombre: "el parque", uno: { donde: [0, 0.1], accion: "contento" } },
+  ],
+};

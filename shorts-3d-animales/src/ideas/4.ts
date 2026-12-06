@@ -1,0 +1,35 @@
+// Idea 4 — Gallinas en un gallinero del jardín. Guion: Guiones/4 - Gallinas.txt
+import { Idea } from "../motor/idea";
+
+export const IDEA: Idea = {
+  titulo: "Nunca dejes que tus gallinas duerman en el suelo",
+  subir: "Nunca dejes que tus gallinas duerman en el suelo 🐔",
+  tags: "#gallinas #gallinero #granja #shorts",
+  animal: "gallina",
+  cuantos: 5,
+  recinto: "gallinero",
+  musica: "alegre",
+  momentos: [
+    { en: "noche", noche: true, animales: "punto", donde: [0, 0.2], accion: "dormir" },
+    { en: "caca", problema: "sucio", donde: [0, 0.2] },
+    { en: "bichos", problema: "alerta", donde: [0, 0.2] },
+    { en: "palo", pon: "aseladero", donde: [0.75, 0.15] },
+    { en: "subidas", animales: "fila", donde: [0.75, 0.15], alto: 1.45 },
+    { en: ["eso es", 1], nombre: "el aseladero" },
+    { en: "huevos", noche: false, accion: "nada", animales: "sueltos", alto: 0 },
+    { en: "rotos", problema: "alerta", donde: [-0.2, 0.4] },
+    { en: "cajas", pon: "nidal", donde: [0.15, -0.6] },
+    { en: "cuatro", marca: "1 por cada 4" },
+    { en: ["eso es", 2], nombre: "el nidal" },
+    { en: ["noche", 2], noche: true, animales: "monton", donde: [-0.6, -0.4], accion: "temblar" },
+    { en: "zorro", problema: "miedo", donde: [-0.6, -0.4] },
+    { en: "entierras", pon: "valla", donde: [0.6, -1], tam: 0.7 },
+    { en: "treinta", marca: "30 cm" },
+    { en: ["eso es", 3], nombre: "la valla enterrada", noche: false, accion: "nada", animales: "sueltos" },
+    { en: "blanda", problema: "alerta", donde: [0, 0.3] },
+    { en: "conchas", pon: "conchas", donde: [-0.3, 0.55] },
+    { en: "calcio", animales: "aro", donde: [-0.3, 0.55], accion: "comer" },
+    { en: ["eso es", 4], nombre: "el calcio" },
+    { en: "ahora", accion: "nada", animales: "sueltos" },
+  ],
+};

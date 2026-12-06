@@ -1,0 +1,8 @@
+LICENCIAS DE LO QUE TRAE LA PLANTILLA
+=====================================
+- Música: Kevin MacLeod (incompetech.com), Creative Commons Attribution 4.0. Hay que poner el crédito en la
+  descripción del vídeo (la plantilla lo escribe sola en el .txt de cada short).
+    · «Carefree» (alegre.mp3) · «Almost Bliss» (tranquilo.mp3) · «Wallpaper» (curioso.mp3)
+- Letra Montserrat: SIL Open Font License 1.1 (uso libre).
+- Efectos de sonido (pop, whoosh): hechos para la plantilla, uso libre.
+- Todo lo demás (escenarios, animales, objetos, motor): dibujado con código, tuyo para usar en tus vídeos.

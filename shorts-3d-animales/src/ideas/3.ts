@@ -1,0 +1,35 @@
+// Idea 3 — Pez betta en un acuario. Guion: Guiones/3 - Pez betta.txt
+import { Idea } from "../motor/idea";
+
+export const IDEA: Idea = {
+  titulo: "Tu pez betta no debería vivir en agua fría",
+  subir: "Tu pez betta no debería vivir en agua fría 🐟",
+  tags: "#betta #peces #acuario #shorts",
+  animal: "pez",
+  cuantos: 1,
+  recinto: "acuario",
+  musica: "tranquilo",
+  momentos: [
+    { en: "noche", noche: true },
+    { en: "enfría", problema: "frio", donde: [0, 0], accion: "temblar" },
+    { en: "comer", problema: "hambre", donde: [0, 0] },
+    { en: "calentador", pon: "calentador", donde: [-0.85, -1], noche: false },
+    { en: "veintiséis", marca: "26 °C", accion: "nada" },
+    { en: ["eso es", 1], nombre: "el calentador" },
+    { en: "ensucia", problema: "sucio", donde: [0, 0] },
+    { en: "aletas", problema: "dolor", donde: [0, 0] },
+    { en: "filtro", pon: "filtro", donde: [0.85, -1] },
+    { en: ["eso es", 2], nombre: "el filtro" },
+    { en: "descansar", problema: "sueno", donde: [0, 0] },
+    { en: "lado", uno: { donde: [-1, 0] } },
+    { en: "otro", uno: { donde: [1, 0] } },
+    { en: "plantas", pon: "plantas", donde: [-0.35, -0.6], uno: { vuelve: true } },
+    { en: "esconda", pon: "plantas", donde: [0.35, -0.5], tam: 0.8 },
+    { en: "duerma", uno: { donde: [-0.25, -0.3], accion: "dormir" } },
+    { en: ["eso es", 3], nombre: "el jardín de plantas" },
+    { en: "salta", uno: { donde: [0, 0], accion: "contento" }, problema: "alerta", donde: [0, 0] },
+    { en: "tapa", pon: "tapa", donde: [0, 0] },
+    { en: "respirar", uno: { vuelve: true }, accion: "contento" },
+    { en: ["eso es", 4], nombre: "la tapa", accion: "nada" },
+  ],
+};

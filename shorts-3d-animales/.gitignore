@@ -1,0 +1,5 @@
+node_modules/
+.venv/
+animales
+salida/
+public/voces/
