@@ -1,0 +1,42 @@
+// Idea 6 — Luces sobre las pirámides (misterio). Guion: Guiones/6 - Luces sobre las pirámides.txt
+// No es una idea de animales: la monta el motor de misterio (src/misterio/Misterio.tsx) con el mismo estilo.
+import { IdeaMisterio } from "../misterio/Misterio";
+
+export const MISTERIO: IdeaMisterio = {
+  titulo: "Lo que grabaron sobre las pirámides de Egipto",
+  subir: "Decenas de personas grabaron un diamante de luz sobre las pirámides de Giza 🔺✨ ¿Drones? ¿Paracaidistas? ¿O algo más?",
+  tags: "#misterio #egipto #piramides #ovni #shorts",
+  musica: "curioso",
+  momentos: [
+    { en: "drones", pon: "drones", camara: "drones" },
+    { en: "pero", quita: "drones", camara: "gente" },
+    { en: "Giza", marca: "Giza, Egipto" },
+    { en: "diamante", pon: "diamante", nombre: "un diamante de luz", camara: "diamante" },
+    { en: "llamas", pon: "llamas" },
+    { en: "Pasó", quita: ["diamante", "llamas"], camara: "general" },
+    { en: "2020", marca: "3 dic 2020" },
+    { en: "pirámides", camara: "piramides" },
+    { en: "objeto", pon: "diamante", camara: "cielo" },
+    { en: "quieto", camara: "diamante" },
+    { en: "salir", pon: "luces" },
+    { en: "raro", problema: "alerta", donde: [0, 25, -26], camara: "gente" },
+    { en: "prenderse", pon: "llamas", camara: "diamante" },
+    { en: ["partió", 2], pon: "estallido", quita: ["diamante", "llamas"] },
+    { en: "volando", camara: "cielo" },
+    { en: ["drones", 2], pon: "drones", camara: "drones" },
+    { en: "movían", problema: "alerta", donde: [0, 23, -24] },
+    { en: "Paracaidistas", quita: "drones", noche: false, pon: "paracaidistas", camara: "paracaidistas" },
+    { en: "banderas", camara: "banderas" },
+    { en: "día", marca: "de día" },
+    { en: "algo", noche: true, quita: "paracaidistas", camara: "general" },
+    { en: "Papiro", pon: "papiro", nombre: "el Papiro Tulli", camara: "papiro" },
+    { en: "años", marca: "+3.000 años" },
+    { en: "círculos", pon: "circulos", camara: "circulos" },
+    { en: "original", camara: "papiro" },
+    { en: "apareció", quita: "papiro", problema: "alerta", donde: [-14, 4.6, 4] },
+    { en: "Hasta", quita: "circulos", camara: "final" },
+    { en: "explicado", marca: "¿?" },
+    { en: "Envíaselo", pon: "alien", camara: "alien" },
+    { en: "extraterrestres", nombre: "los extraterrestres" },
+  ],
+};
