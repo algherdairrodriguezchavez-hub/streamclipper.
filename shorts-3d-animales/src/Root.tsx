@@ -7,6 +7,8 @@ import { duracionDe, Tiempos } from "./motor/voz";
 import { Taller, PropsTaller } from "./motor/Taller";
 import { ShortMisterio } from "./misterio/Misterio";
 import { MISTERIO } from "./ideas/6";
+import { ShortRefrigeradora } from "./construccion/Refrigeradora";
+import { REFRI } from "./ideas/7";
 
 type Props = { n: number; tiempos?: Tiempos; sinVoz?: boolean };
 
@@ -20,6 +22,8 @@ const metadatos: CalculateMetadataFunction<Props> = async ({ props }) => {
 const Short: React.FC<Props> = ({ n, tiempos, sinVoz }) => {
   // la idea 6 es de misterio (pirámides): la monta el motor de misterio con el mismo estilo
   if (n === 6) return tiempos ? <ShortMisterio idea={MISTERIO} tiempos={tiempos} sinVoz={sinVoz} voz={`voces/${n}/voz.mp3`} /> : null;
+  // la idea 7 es de construcción (refrigeradora): la monta el motor de construcción con el mismo estilo
+  if (n === 7) return tiempos ? <ShortRefrigeradora idea={REFRI} tiempos={tiempos} sinVoz={sinVoz} voz={`voces/${n}/voz.mp3`} /> : null;
   const def = IDEAS.find((i) => i.n === n);
   if (!def || !tiempos) return null;
   return <ShortAnimales idea={def.idea} tiempos={tiempos} sinVoz={sinVoz} voz={`voces/${n}/voz.mp3`} />;
@@ -27,7 +31,7 @@ const Short: React.FC<Props> = ({ n, tiempos, sinVoz }) => {
 
 export const Root: React.FC = () => (
   <>
-    {[...IDEAS.map(({ n }) => n), 6].map((n) => (
+    {[...IDEAS.map(({ n }) => n), 6, 7].map((n) => (
       <Composition key={n} id={`short-${n}`} component={Short} durationInFrames={600} fps={30} width={1080} height={1920} defaultProps={{ n, sinVoz: false } as Props} calculateMetadata={metadatos} />
     ))}
     <Composition id="taller" component={Taller} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{ tipo: "animal", nombre: "pollito" } as PropsTaller} />

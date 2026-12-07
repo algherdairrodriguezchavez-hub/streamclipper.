@@ -1,0 +1,40 @@
+// Idea 7 — Construyendo una refrigeradora. Guion: Guiones/7 - Construyendo una refrigeradora.txt
+// No es de animales: la monta el motor de construcción (src/construccion/Refrigeradora.tsx) con el mismo estilo.
+import { IdeaRefri } from "../construccion/Refrigeradora";
+
+export const REFRI: IdeaRefri = {
+  titulo: "Una refrigeradora no es solo una caja con puerta",
+  subir: "Así se construye una refrigeradora, pieza a pieza 🧊 ¿Sabías por qué la parte de atrás siempre está caliente?",
+  tags: "#refrigeradora #comofunciona #construccion #curiosidades #shorts",
+  musica: "alegre",
+  momentos: [
+    { en: "caja", pon: "caja", camara: "general" },
+    { en: "Pero", puerta: "abre", camara: "dentro" },
+    { en: "calor", problema: "calor", donde: [0.2, 2.6, 0.6] },
+    { en: "leche", leche: "mala", camara: "leche" },
+    { en: "estropea", problema: "olor", donde: [0.45, 1.5, 0.6] },
+    { en: "rellenas", pon: "aislante", camara: "dentro" },
+    { en: ["eso es", 1], nombre: "el aislante" },
+    { en: "tubos", pon: "evaporador", camara: "evaporador" },
+    { en: "comida", leche: "bien", problema: "frio", donde: [0, 3.2, 0.4], camara: "dentro" },
+    { en: ["eso es", 2], nombre: "el evaporador" },
+    { en: "recuperas", gira: 180, camara: "atras" },
+    { en: "bomba", pon: "compresor", camara: "abajo" },
+    { en: ["eso es", 3], nombre: "el compresor" },
+    { en: ["caliente", 1], problema: "calor", donde: [-0.55, 1.6, 1.5] },
+    { en: "rejilla", pon: "condensador", camara: "atras" },
+    { en: ["caliente", 2], problema: "calor", donde: [0, 3.4, 1.6] },
+    { en: ["eso es", 4], nombre: "el condensador" },
+    { en: "nunca", gira: 0, camara: "dentro" },
+    { en: "congelada", leche: "congelada", problema: "frio", donde: [0.45, 1.5, 0.6], camara: "leche" },
+    { en: "sensor", pon: "termostato", camara: "arriba" },
+    { en: "cuatro", marca: "4 °C", leche: "bien" },
+    { en: ["eso es", 5], nombre: "el termostato" },
+    { en: "escapa", pon: "fuga", problema: "frio", donde: [0.6, 2.4, 2.2], camara: "puerta" },
+    { en: "goma", pon: "junta" },
+    { en: "cierra", puerta: "cierra", quita: "fuga" },
+    { en: ["eso es", 6], nombre: "la junta magnética" },
+    { en: "Ahora", puerta: "abre", pon: "comida", camara: "final" },
+    { en: "construyes", gira: 360 },
+  ],
+};

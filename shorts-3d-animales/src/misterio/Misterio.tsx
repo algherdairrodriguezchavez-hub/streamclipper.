@@ -46,7 +46,7 @@ type Hecho = MomentoMisterio & { t: number; k: number };
 const CENTRO_DIAMANTE: V3 = [0, 21.5, -26];
 
 // ---------------------------------------------------------------- cámara
-type Toma = { mira: V3; dist: number; elev: number; az: number };
+export type Toma = { mira: V3; dist: number; elev: number; az: number };
 const PLANOS: Record<Plano, Toma> = {
   general: { mira: [0, 10, -20], dist: 46, elev: 6, az: 8 },
   piramides: { mira: [-2, 7, -28], dist: 40, elev: 9, az: -14 },
@@ -62,7 +62,7 @@ const PLANOS: Record<Plano, Toma> = {
   alien: { mira: [11, 1.5, 1], dist: 8.5, elev: 8, az: -18 },
 };
 
-const posCamara = (lista: { t: number; toma: Toma }[], t: number) => {
+export const posCamara = (lista: { t: number; toma: Toma }[], t: number) => {
   let k = 0;
   while (k + 1 < lista.length && lista[k + 1].t <= t) k++;
   const b = lista[k];
@@ -78,7 +78,7 @@ const posCamara = (lista: { t: number; toma: Toma }[], t: number) => {
   return { pos, mira: new THREE.Vector3(...mira) };
 };
 
-const camaraThree = (c: { pos: THREE.Vector3; mira: THREE.Vector3 }) => {
+export const camaraThree = (c: { pos: THREE.Vector3; mira: THREE.Vector3 }) => {
   const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 500);
   cam.position.copy(c.pos);
   cam.lookAt(c.mira);
@@ -87,7 +87,7 @@ const camaraThree = (c: { pos: THREE.Vector3; mira: THREE.Vector3 }) => {
   return cam;
 };
 
-const proyectar = (cam: THREE.PerspectiveCamera, p: V3) => {
+export const proyectar = (cam: THREE.PerspectiveCamera, p: V3) => {
   const v = new THREE.Vector3(...p).project(cam);
   return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H };
 };
@@ -624,7 +624,7 @@ const Escena: React.FC<{ hechos: Hecho[]; mundo: Mundo; lista: { t: number; toma
 // ---------------------------------------------------------------- textos (los mismos que en los shorts de animales)
 const contorno = (px: number) => ({ WebkitTextStroke: `${px}px #222`, paintOrder: "stroke fill" as const });
 
-const Subtitulo: React.FC<{ tiempos: Tiempos; t: number }> = ({ tiempos, t }) => {
+export const Subtitulo: React.FC<{ tiempos: Tiempos; t: number }> = ({ tiempos, t }) => {
   const ps = tiempos.palabras;
   let k = -1;
   for (let i = 0; i < ps.length; i++) if (ps[i].ini <= t) k = i;
@@ -640,7 +640,7 @@ const Subtitulo: React.FC<{ tiempos: Tiempos; t: number }> = ({ tiempos, t }) =>
 
 const ARTICULOS = ["el", "la", "los", "las", "un", "una", "unos", "unas"];
 
-const Nombre: React.FC<{ texto: string; t: number; desde: number; hasta: number }> = ({ texto, t, desde, hasta }) => {
+export const Nombre: React.FC<{ texto: string; t: number; desde: number; hasta: number }> = ({ texto, t, desde, hasta }) => {
   if (t < desde || t > hasta) return null;
   const palabras = texto.trim().split(/\s+/);
   const art = ARTICULOS.includes(palabras[0].toLowerCase()) ? palabras.shift()! : "";
@@ -655,7 +655,7 @@ const Nombre: React.FC<{ texto: string; t: number; desde: number; hasta: number 
   );
 };
 
-const Marca: React.FC<{ texto: string; t: number; desde: number; hasta: number; hueco: number }> = ({ texto, t, desde, hasta, hueco }) => {
+export const Marca: React.FC<{ texto: string; t: number; desde: number; hasta: number; hueco: number }> = ({ texto, t, desde, hasta, hueco }) => {
   if (t < desde || t > hasta) return null;
   const s = interpolate(t, [desde, desde + 0.27], [0.3, 1], { ...clamp, easing: Easing.out(Easing.back(2)) }) * interpolate(t, [hasta - 0.2, hasta], [1, 0], clamp);
   const x = hueco === 0 ? 300 : 780;
