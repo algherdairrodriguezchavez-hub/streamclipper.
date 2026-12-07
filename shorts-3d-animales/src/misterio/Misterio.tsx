@@ -648,7 +648,7 @@ export const Nombre: React.FC<{ texto: string; t: number; desde: number; hasta: 
   const s = interpolate(t, [desde, desde + 0.3], [0.3, 1], { ...clamp, easing: Easing.out(Easing.back(2.2)) }) * interpolate(t, [hasta - 0.2, hasta], [1, 0], clamp);
   const tam = resto.length > 16 ? 76 : 92;
   return (
-    <div style={{ position: "absolute", left: 540, top: 380, width: 960, transform: `translate(-50%,-50%) scale(${s}) rotate(-4deg)`, textAlign: "center", fontFamily: FUENTE, fontWeight: 800, lineHeight: 0.95, ...contorno(10) }}>
+    <div style={{ position: "absolute", left: 540, top: 420, width: 980, transform: `translate(-50%,-50%) scale(${s})`, textAlign: "center", fontFamily: FUENTE, fontWeight: 800, lineHeight: 0.95, ...contorno(10) }}>
       {art && <div style={{ fontSize: 46, color: "white" }}>{art}</div>}
       <div style={{ fontSize: tam, color: "#ffc531" }}>{resto}</div>
     </div>
@@ -658,9 +658,9 @@ export const Nombre: React.FC<{ texto: string; t: number; desde: number; hasta: 
 export const Marca: React.FC<{ texto: string; t: number; desde: number; hasta: number; hueco: number }> = ({ texto, t, desde, hasta, hueco }) => {
   if (t < desde || t > hasta) return null;
   const s = interpolate(t, [desde, desde + 0.27], [0.3, 1], { ...clamp, easing: Easing.out(Easing.back(2)) }) * interpolate(t, [hasta - 0.2, hasta], [1, 0], clamp);
-  const x = hueco === 0 ? 300 : 780;
+  const y = hueco === 0 ? 235 : 320; // centrado arriba; si coinciden dos datos, uno debajo del otro
   return (
-    <div style={{ position: "absolute", left: x, top: 250, transform: `translate(-50%,-50%) scale(${s})`, fontFamily: FUENTE, fontWeight: 800, fontSize: 74, color: "#ffc531", whiteSpace: "nowrap", ...contorno(9) }}>
+    <div style={{ position: "absolute", left: 540, top: y, transform: `translate(-50%,-50%) scale(${s})`, textAlign: "center", fontFamily: FUENTE, fontWeight: 800, fontSize: 74, color: "#ffc531", whiteSpace: "nowrap", ...contorno(9) }}>
       {texto}
     </div>
   );

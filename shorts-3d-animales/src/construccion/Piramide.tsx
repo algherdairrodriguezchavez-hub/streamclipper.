@@ -12,6 +12,7 @@ import { Icono } from "../motor/iconos";
 import { Problema } from "../motor/idea";
 import { cargarFuente } from "../motor/fuentes";
 import { Marca, Nombre, Subtitulo, Toma, camaraThree, posCamara, proyectar } from "../misterio/Misterio";
+import { andar, crearHumano, posturaSenalar, posturaSujetar, posturaTirar } from "./humano";
 
 type V3 = [number, number, number];
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -72,75 +73,32 @@ const PLANOS: Record<PlanoPiramide, Toma> = {
   final: { mira: [0, 3, -2], dist: 32, elev: 9, az: -22 },
 };
 
-// ---------------------------------------------------------------- personas
-const egipcio = (padre: THREE.Object3D, i: number) => {
-  const g = new THREE.Group();
-  const piel = ["#b9835a", "#a87148", "#c48f63"][i % 3];
-  const piernaI = new THREE.Group();
-  cilindro(piernaI, 0.09, 0.09, 0.7, [0, -0.35, 0], piel, { lados: 10 });
-  piernaI.position.set(-0.12, 0.72, 0);
-  const piernaD = new THREE.Group();
-  cilindro(piernaD, 0.09, 0.09, 0.7, [0, -0.35, 0], piel, { lados: 10 });
-  piernaD.position.set(0.12, 0.72, 0);
-  g.add(piernaI, piernaD);
-  cilindro(g, 0.3, 0.36, 0.42, [0, 0.78, 0], "#f6f3ea", { lados: 18 }); // faldita
-  cilindro(g, 0.24, 0.27, 0.55, [0, 1.25, 0], piel, { lados: 18 });
-  esfera(g, 0.22, [0, 1.72, 0], piel);
-  esfera(g, 0.23, [0, 1.78, -0.03], "#1f1d1c", [1, 0.75, 1]);
-  const brazos = new THREE.Group();
-  cilindro(brazos, 0.07, 0.07, 0.6, [-0.32, 1.2, 0.18], piel, { rot: [-0.9, 0, 0], lados: 8 });
-  cilindro(brazos, 0.07, 0.07, 0.6, [0.32, 1.2, 0.18], piel, { rot: [-0.9, 0, 0], lados: 8 });
-  g.add(brazos);
-  padre.add(g);
-  return { g, piernaI, piernaD };
-};
+// ---------------------------------------------------------------- personas (proporciones humanas: ver humano.ts)
+const PIELES = ["#b47a52", "#a56c45", "#c08a60", "#9c6440"];
 
-const texturaNemes = () => {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 64;
-  const x = c.getContext("2d")!;
-  for (let i = 0; i < 8; i++) {
-    x.fillStyle = i % 2 ? "#3f6fb5" : "#f0c541";
-    x.fillRect(0, i * 8, 64, 8);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+const egipcio = (padre: THREE.Object3D, i: number) => {
+  const h = crearHumano({ piel: PIELES[i % PIELES.length], pelo: "#1d1a18" });
+  padre.add(h.g);
+  return h;
 };
 
 const faraon = (padre: THREE.Object3D) => {
-  const g = new THREE.Group();
-  const piel = "#b9835a";
-  cilindro(g, 0.13, 0.13, 0.85, [-0.15, 0.42, 0], piel, { lados: 10 });
-  cilindro(g, 0.13, 0.13, 0.85, [0.15, 0.42, 0], piel, { lados: 10 });
-  cilindro(g, 0.38, 0.5, 0.6, [0, 0.95, 0], "#f6f3ea", { lados: 20 });
-  caja(g, [0.25, 0.5, 0.05], [0, 0.95, 0.5], "#f0c541");
-  cilindro(g, 0.34, 0.36, 0.8, [0, 1.6, 0], piel, { lados: 20 });
-  cilindro(g, 0.42, 0.36, 0.14, [0, 1.95, 0], "#3f6fb5", { lados: 24 }); // collar
-  cilindro(g, 0.42, 0.42, 0.06, [0, 1.88, 0], "#f0c541", { lados: 24 });
-  esfera(g, 0.3, [0, 2.32, 0], piel);
-  // nemes: tocado a rayas
-  const nemes = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.52, 0.7, 4, 1), new THREE.MeshToonMaterial({ map: texturaNemes() }));
-  nemes.rotation.y = Math.PI / 4;
-  nemes.position.set(0, 2.32, -0.12);
-  const bordeNemes = aristas(new THREE.CylinderGeometry(0.3, 0.52, 0.7, 4, 1));
-  bordeNemes.position.copy(nemes.position);
-  bordeNemes.rotation.copy(nemes.rotation);
-  g.add(nemes, bordeNemes);
-  esfera(g, 0.32, [0, 2.52, 0.02], "#f0c541", [1, 0.55, 1]);
-  caja(g, [0.08, 0.25, 0.08], [0, 2.02, 0.26], "#3a2c22"); // barba
-  [-1, 1].forEach((s) => esfera(g, 0.04, [s * 0.11, 2.36, 0.27], "#1d1d22"));
-  // brazo que señala
-  cilindro(g, 0.1, 0.1, 0.85, [0.55, 1.95, 0.2], piel, { rot: [-1.2, 0, -0.9], lados: 10 });
-  cilindro(g, 0.1, 0.1, 0.7, [-0.42, 1.4, 0], piel, { rot: [0, 0, 0.15], lados: 10 });
-  // bastón
-  cilindro(g, 0.04, 0.04, 1.6, [-0.52, 1.2, 0.1], "#f0c541", { lados: 8 });
-  g.scale.setScalar(1.25);
-  g.position.set(-7, 0, 8);
-  g.rotation.y = 0.5;
-  padre.add(g);
-  return g;
+  const h = crearHumano({ piel: "#b47a52", faraon: true });
+  posturaSenalar(h);
+  // cayado dorado en la mano izquierda
+  const cayado = new THREE.Group();
+  cilindro(cayado, 0.025, 0.025, 0.9, [0, -0.1, 0], "#f0c541", { lados: 8 });
+  const gancho = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 8, 16, Math.PI * 1.2), mat("#f0c541"));
+  gancho.position.set(0.08, 0.35, 0);
+  cayado.add(gancho);
+  cayado.position.set(0, -0.06, 0.03);
+  cayado.rotation.x = 1.1;
+  h.brazos[0].mano.add(cayado);
+  h.g.scale.setScalar(1.45);
+  h.g.position.set(-7, 0, 8);
+  h.g.rotation.y = 0.5;
+  padre.add(h.g);
+  return h.g;
 };
 
 const palmera = (padre: THREE.Object3D, x: number, z: number, s: number) => {
@@ -275,11 +233,13 @@ const crearMundo = () => {
   trineo.add(new THREE.Line(cuerda, new THREE.LineBasicMaterial({ color: "#7a5a35" })));
   const obreros = Array.from({ length: 4 }, (_, i) => {
     const o = egipcio(trineo, i);
+    posturaTirar(o);
     o.g.position.set(-2.4 - i * 1.0, 0, (i % 2 ? 0.35 : -0.35));
     o.g.rotation.y = -Math.PI / 2;
     return o;
   });
   const aguador = egipcio(trineo, 3);
+  posturaSujetar(aguador);
   aguador.g.position.set(-1.8, 0, 1.1);
   aguador.g.rotation.y = -Math.PI / 2 + 0.6;
   const jarra = new THREE.Group();
@@ -438,7 +398,7 @@ const Escena: React.FC<{ hechos: Hecho[]; mundo: Mundo; lista: { t: number; toma
   // Keops
   const kK = kDe(t, tr("keops"));
   m.keops.visible = kK > 0.001;
-  m.keops.scale.setScalar(1.25 * Math.max(0.001, kK));
+  m.keops.scale.setScalar(1.45 * Math.max(0.001, kK));
 
   // montón de piedras (se hunde y se tuerce)
   const kM = kDe(t, tr("monton"), 0.6);
@@ -482,12 +442,7 @@ const Escena: React.FC<{ hechos: Hecho[]; mundo: Mundo; lista: { t: number; toma
     const anda = p > 0 && p < 1;
     m.trineo.position.set(19 - p * 9, 0, 7);
     m.trineo.scale.setScalar(Math.max(0.001, kT));
-    [...m.obreros, m.aguador].forEach((o, i) => {
-      const s = anda ? Math.sin(t * 7 + i * 1.3) * 0.5 : 0;
-      o.piernaI.rotation.x = s;
-      o.piernaD.rotation.x = -s;
-      o.g.position.y = anda ? Math.abs(Math.sin(t * 7 + i * 1.3)) * 0.04 : 0;
-    });
+    [...m.obreros, m.aguador].forEach((o, i) => andar(o, t, i * 1.3, anda ? 1 : 0));
     const trA = tr("agua");
     const kA = trA ? interpolate(t, [trA.ini, trA.ini + 0.5], [0, 1], clamp) : 0;
     m.mojado.visible = kA > 0;
