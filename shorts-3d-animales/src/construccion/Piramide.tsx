@@ -133,6 +133,190 @@ const barca = (padre: THREE.Object3D, carga: boolean) => {
   return g;
 };
 
+
+// ---------------------------------------------------------------- el ambiente: que el fondo no se vea vacío
+type Paseante = { h: ReturnType<typeof crearHumano>; desde: V3; hasta: V3; vel: number; fase: number; tipo: "anda" | "pica" | "quieto" };
+
+const casaAdobe = (padre: THREE.Object3D, x: number, z: number, an: number, fo: number, al: number, rot: number) => {
+  const g = new THREE.Group();
+  const adobe = rnd(x, z) > 0.5 ? "#c9a47a" : "#d4b087";
+  caja(g, [an, al, fo], [0, al / 2, 0], adobe, true);
+  caja(g, [an + 0.15, 0.14, fo + 0.15], [0, al + 0.07, 0], "#b48a5f", true); // tejado plano
+  caja(g, [0.5, 0.9, 0.05], [an * 0.2, 0.45, fo / 2 + 0.01], "#5b4030"); // puerta
+  caja(g, [0.35, 0.25, 0.05], [-an * 0.25, al * 0.65, fo / 2 + 0.01], "#5b4030"); // ventanita
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
+  padre.add(g);
+};
+
+const crearAmbiente = (raiz: THREE.Group) => {
+  // pirámides más antiguas a lo lejos (ya existían): la escalonada de Djoser y la acodada de Seneferu
+  const lejos = new THREE.Group();
+  for (let i = 0; i < 6; i++) caja(lejos, [16 - i * 2.4, 2.2, 13 - i * 2], [0, 1.1 + i * 2.2, 0], "#e0c08e", true);
+  lejos.position.set(-95, 0, -125);
+  raiz.add(lejos);
+  const acodada = new THREE.Group();
+  pieza(acodada, new THREE.CylinderGeometry(6, 13, 9, 4, 1), mat("#dcc39a", true), [0, 4.5, 0], { rot: [0, Math.PI / 4, 0], umbral: 20 });
+  pieza(acodada, new THREE.ConeGeometry(6, 6.5, 4, 1), mat("#dcc39a", true), [0, 12.25, 0], { rot: [0, Math.PI / 4, 0], umbral: 20 });
+  acodada.position.set(48, 0, -110);
+  raiz.add(acodada);
+
+  // campos de cultivo y juncos junto al Nilo
+  for (let i = 0; i < 14; i++) {
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshToonMaterial({ color: i % 3 === 0 ? "#b9d98f" : i % 3 === 1 ? "#94c08c" : "#d8cf7f" }));
+    c.rotation.x = -Math.PI / 2;
+    c.position.set(-60 + i * 9.3, 0.02, -30.5 - (i % 2) * 6);
+    raiz.add(c);
+  }
+  const geoJunco = new THREE.ConeGeometry(0.05, 1.3, 5);
+  const matJunco = mat("#7fae7a");
+  for (let i = 0; i < 260; i++) {
+    const m = new THREE.Mesh(geoJunco, matJunco);
+    m.position.set(-45 + rnd(i, 1) * 90, 0.6, (i % 2 ? -17.6 : -24.4) + (rnd(i, 2) - 0.5) * 0.6);
+    m.rotation.z = (rnd(i, 3) - 0.5) * 0.4;
+    raiz.add(m);
+  }
+
+  for (let i = 0; i < 12; i++) esfera(raiz, 0.35 + rnd(i, 21) * 0.2, [-14 + i * 1.6 + rnd(i, 22), 0.25, -15.6 + rnd(i, 23) * 0.6], i % 2 ? C.verde : C.verdeOscuro, [1.3, 0.8, 1], 0.06);
+  for (const [x, z] of [[-9.5, -15], [-3.5, -15.3], [-12, -14.6]]) palmera(raiz, x, z, 0.85);
+
+  // rocas y matorrales por el desierto
+  for (let i = 0; i < 40; i++) {
+    const a = rnd(i, 11) * Math.PI * 2;
+    const r = 9 + rnd(i, 12) * 26;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r * 0.6 + 2;
+    if (z < -14 || (Math.abs(x) < 4 && z > 2)) continue;
+    if (i % 3) pieza(raiz, new THREE.DodecahedronGeometry(0.25 + rnd(i, 13) * 0.45, 0), mat("#c9b591"), [x, 0.15, z], { esc: [1.3, 0.7, 1], umbral: 30 });
+    else for (let k = 0; k < 3; k++) esfera(raiz, 0.22, [x + k * 0.22, 0.18, z + (k % 2) * 0.15], k % 2 ? "#9aa86a" : "#8b9a5d", [1, 0.8, 1], 0.08);
+  }
+
+  // campamento de los obreros detrás de la obra: casas de adobe, hornos de pan, ropa tendida
+  [[-13, -10, 3, 2.4, 1.8, 0.1], [-9, -12, 2.6, 2.2, 1.6, -0.1], [9, -11, 3.2, 2.4, 1.9, 0.15], [13.5, -9.5, 2.6, 2.6, 1.7, -0.2], [-17, -7, 2.4, 2.2, 1.6, 0.3], [17, -6, 2.8, 2.2, 1.8, -0.3], [4.5, -12.5, 2.4, 2, 1.5, 0]].forEach(([x, z, an, fo, al, r]) => casaAdobe(raiz, x, z, an, fo, al, r));
+  const humos: THREE.Mesh[] = [];
+  [[-11, -8.2], [11.5, -7.8]].forEach(([x, z]) => {
+    pieza(raiz, new THREE.SphereGeometry(0.7, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat("#b77f55", true), [x, 0, z], { redondo: true, grueso: 0.04 });
+    caja(raiz, [0.35, 0.3, 0.1], [x, 0.15, z + 0.65], "#3a2a20");
+    for (let k = 0; k < 5; k++) {
+      const h = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshBasicMaterial({ color: "#e9e6df", transparent: true, opacity: 0.5, depthWrite: false }));
+      h.userData = { x, z, k };
+      raiz.add(h);
+      humos.push(h);
+    }
+  });
+  // cuerda con ropa tendida
+  cilindro(raiz, 0.04, 0.04, 2, [14.5, 1, -4], C.maderaOscura, { lados: 6 });
+  cilindro(raiz, 0.04, 0.04, 2, [18.5, 1, -4], C.maderaOscura, { lados: 6 });
+  caja(raiz, [4, 0.02, 0.02], [16.5, 1.95, -4], "#7a5a35");
+  ["#f6f3ea", "#8fb8d9", "#f6f3ea", "#e9a06b"].forEach((col, i) => caja(raiz, [0.6, 0.7, 0.03], [15 + i * 0.95, 1.6, -4], col));
+  // sacos y tinajas
+  for (let i = 0; i < 6; i++) esfera(raiz, 0.28, [6.5 + (i % 3) * 0.5, 0.26, -8.5 + Math.floor(i / 3) * 0.5], i % 2 ? "#e3d4b8" : "#d8c9a6", [1, 1.2, 1], 0.06);
+  for (let i = 0; i < 4; i++) {
+    cilindro(raiz, 0.2, 0.28, 0.6, [-7.5 + i * 0.55, 0.3, -8], "#c98b57", { lados: 14 });
+  }
+
+  // pilas de bloques ya cortados y herramientas
+  const pila = (x: number, z: number, filas: number) => {
+    for (let f = 0; f < filas; f++) for (let k = 0; k < 3 - f; k++) caja(raiz, [1.0, 0.6, 0.65], [x + (k - (2 - f) / 2) * 1.05, 0.3 + f * 0.6, z], f % 2 ? PIEDRA : PIEDRA2, true);
+  };
+  pila(8.5, 3.5, 3);
+  pila(-9.5, 2.5, 2);
+  pila(9.5, -4.5, 3);
+  pila(-8.5, -5, 2);
+  for (let i = 0; i < 3; i++) cilindro(raiz, 0.07, 0.07, 2.2, [7 + i * 0.3, 0.07, 5.6], C.madera, { rot: [0, 0.3 * i, Math.PI / 2], lados: 8 }); // palancas
+
+  // más gente trabajando (nunca delante de la cámara del corte)
+  const gente: Paseante[] = [];
+  const nueva = (i: number, desde: V3, hasta: V3, tipo: Paseante["tipo"], vel = 0.6) => {
+    const h = crearHumano({ piel: PIELES[i % PIELES.length], pelo: "#1d1a18" });
+    raiz.add(h.g);
+    gente.push({ h, desde, hasta, vel, fase: i * 1.7, tipo });
+    return h;
+  };
+  // cesteros que van y vienen con el cesto en la cabeza
+  [[-12, 4, -6, 9], [7, 9, 12, 2], [-11, -3, -6, -6]].forEach(([x0, z0, x1, z1], i) => {
+    const h = nueva(i, [x0, 0, z0], [x1, 0, z1], "anda", 0.5 + i * 0.1);
+    h.brazos.forEach((b, k) => {
+      b.hombro.rotation.set(-2.7, 0, (k ? 1 : -1) * 0.35);
+      b.codo.rotation.set(-0.9, 0, 0);
+    });
+    cilindro(h.cabeza, 0.2, 0.15, 0.18, [0, 0.2, 0], "#c8a46a", { lados: 16 });
+  });
+  // canteros picando piedra junto a las pilas
+  [[7.4, 2.4], [-8.6, 1.4], [8.3, -3.3]].forEach(([x, z], i) => nueva(i + 3, [x, 0, z], [x, 0, z], "pica"));
+  // capataz con su vara
+  const capataz = nueva(7, [6.5, 0, 6], [6.5, 0, 6], "quieto");
+  capataz.brazos[1].hombro.rotation.set(-0.4, 0, 0.2);
+  capataz.brazos[1].codo.rotation.set(-1.2, 0, 0);
+  cilindro(capataz.brazos[1].mano, 0.02, 0.02, 1.4, [0, -0.1, 0.1], C.maderaOscura, { rot: [1.2, 0, 0], lados: 6 });
+  // gente del campamento
+  [[-6, -9.5, -2, -9.8], [2, -10, 7, -9.4]].forEach(([x0, z0, x1, z1], i) => nueva(i + 8, [x0, 0, z0], [x1, 0, z1], "anda", 0.35));
+
+  // barcas navegando y bandadas de ibis
+  const barcas = [barca(raiz, false), barca(raiz, false)];
+  const pajaros = Array.from({ length: 7 }, (_, i) => {
+    const g = new THREE.Group();
+    const ala = new THREE.BoxGeometry(0.7, 0.05, 0.18);
+    const a1 = new THREE.Mesh(ala, mat("#f4f3ee"));
+    a1.position.x = -0.32;
+    const a2 = new THREE.Mesh(ala, mat("#f4f3ee"));
+    a2.position.x = 0.32;
+    g.add(a1, a2);
+    g.userData.i = i;
+    raiz.add(g);
+    return { g, a1, a2 };
+  });
+
+  return { gente, humos, barcas, pajaros };
+};
+type Ambiente = ReturnType<typeof crearAmbiente>;
+
+const animarAmbiente = (a: Ambiente, t: number) => {
+  a.gente.forEach((p) => {
+    if (p.tipo === "anda") {
+      const dx = p.hasta[0] - p.desde[0];
+      const dz = p.hasta[2] - p.desde[2];
+      const L = Math.hypot(dx, dz);
+      const u = ((t * p.vel) / L + p.fase * 0.1) % 2;
+      const ida = u < 1;
+      const k = ida ? u : 2 - u;
+      p.h.g.position.set(p.desde[0] + dx * k, 0, p.desde[2] + dz * k);
+      p.h.g.rotation.y = Math.atan2(ida ? dx : -dx, ida ? dz : -dz);
+      andar(p.h, t, p.fase, 1);
+    } else if (p.tipo === "pica") {
+      p.h.g.position.set(...p.desde);
+      p.h.g.rotation.y = -Math.PI / 2 + (p.desde[0] < 0 ? Math.PI : 0);
+      const golpe = Math.sin(t * 5 + p.fase);
+      p.h.brazos[1].hombro.rotation.set(-1.2 - golpe * 0.6, 0, 0.1);
+      p.h.brazos[1].codo.rotation.set(-0.6, 0, 0);
+      p.h.brazos[0].hombro.rotation.set(-0.9, 0, -0.1);
+      p.h.brazos[0].codo.rotation.set(-0.7, 0, 0);
+      p.h.cuerpo.rotation.x = 0.25;
+    } else {
+      p.h.g.position.set(...p.desde);
+      p.h.g.rotation.y = -0.9;
+    }
+  });
+  a.humos.forEach((h) => {
+    const { x, z, k } = h.userData as { x: number; z: number; k: number };
+    const s = (t * 0.25 + k / 5) % 1;
+    h.position.set(x + s * 0.8, 0.8 + s * 3, z - s * 0.4);
+    h.scale.setScalar(0.6 + s * 1.6);
+    (h.material as THREE.MeshBasicMaterial).opacity = 0.45 * (1 - s);
+  });
+  a.barcas[0].position.set(-40 + ((t * 0.9) % 80), Math.sin(t * 2) * 0.05, -22.2);
+  a.barcas[1].position.set(40 - ((t * 0.7 + 30) % 80), Math.sin(t * 2 + 1) * 0.05, -19.6);
+  a.barcas[1].rotation.y = Math.PI;
+  a.pajaros.forEach((p, i) => {
+    const bandada = i < 4 ? 0 : 1;
+    const x = -60 + ((t * (3 + bandada) + bandada * 50) % 120) + (i % 4) * 1.4;
+    p.g.position.set(x, 16 + bandada * 6 + (i % 4) * 0.6, -35 - bandada * 15 + (i % 2) * 1.2);
+    const aleteo = Math.sin(t * 8 + i) * 0.5;
+    p.a1.rotation.z = aleteo;
+    p.a2.rotation.z = -aleteo;
+  });
+};
+
 // ---------------------------------------------------------------- el mundo
 const crearMundo = () => {
   const raiz = new THREE.Group();
@@ -169,6 +353,7 @@ const crearMundo = () => {
   raiz.add(sol);
 
   const keops = faraon(raiz);
+  const ambiente = crearAmbiente(raiz);
 
   // el montón de piedras del principio
   const monton = new THREE.Group();
@@ -336,7 +521,7 @@ const crearMundo = () => {
   punta.visible = false;
   raiz.add(punta);
 
-  return { raiz, sol, keops, monton, base, capas, rampa, trineo, obreros, aguador, mojado, gotas, camara, descarga, losas, flechas, barcaGranito, rev, corte, punta };
+  return { raiz, sol, keops, ambiente, monton, base, capas, rampa, trineo, obreros, aguador, mojado, gotas, camara, descarga, losas, flechas, barcaGranito, rev, corte, punta };
 };
 type Mundo = ReturnType<typeof crearMundo>;
 
@@ -474,7 +659,7 @@ const Escena: React.FC<{ hechos: Hecho[]; mundo: Mundo; lista: { t: number; toma
   // barca de granito bajando por el Nilo
   const trBa = tr("barca");
   m.barcaGranito.visible = !!trBa && t > trBa.ini - 0.2;
-  if (trBa) m.barcaGranito.position.set(interpolate(t, [trBa.ini - 0.2, trBa.ini + 6], [-26, -4], clamp), Math.sin(t * 2) * 0.05, -21);
+  if (trBa) m.barcaGranito.position.set(interpolate(t, [trBa.ini - 0.2, trBa.ini + 6], [-13, -2], clamp), Math.sin(t * 2) * 0.05, -21);
 
   // revestimiento de abajo arriba
   const trRe = tr("revestimiento");
@@ -482,6 +667,8 @@ const Escena: React.FC<{ hechos: Hecho[]; mundo: Mundo; lista: { t: number; toma
   m.rev.visible = subida > 0.001;
   m.corte.constant = 0.2 + subida * (ALTO + 0.9);
   m.punta.visible = subida > 0.98;
+
+  animarAmbiente(m.ambiente, t);
 
   // atardecer
   const tarde = bandera(hechos, t, (h) => h.atardecer, 2.5);
