@@ -297,7 +297,7 @@ const papiro = (padre: THREE.Object3D) => {
   return g;
 };
 
-const alien = (padre: THREE.Object3D) => {
+export const alien = (padre: THREE.Object3D) => {
   const g = new THREE.Group();
   const verde = "#9fdc7c";
   cilindro(g, 0.28, 0.38, 0.8, [0, 0.55, 0], verde);

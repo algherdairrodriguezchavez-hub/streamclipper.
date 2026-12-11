@@ -39,6 +39,9 @@ export type OpcionesHumano = {
   ropa?: string; // color de la faldita (shendyt)
   faraon?: boolean; // tocado nemes a rayas, barba, collar ancho y delantal dorado
   torsoRopa?: string; // camiseta (si no, torso desnudo)
+  pantalon?: string; // pantalón largo (en vez de piernas desnudas y faldita)
+  mangas?: string; // mangas largas
+  gafas?: boolean;
 };
 
 export type Humano = {
@@ -74,14 +77,17 @@ export const crearHumano = (o: OpcionesHumano): Humano => {
 
   // piernas: muslo, rodilla, espinilla y pie
   const piernas = [-1, 1].map((s) => {
-    const cadera = hueso(cuerpo, [s * 0.095, 0.95, 0], 0.075, 0.3, piel);
-    const rodilla = hueso(cadera, [0, -0.43, 0], 0.062, 0.32, piel);
-    redondo(rodilla, new THREE.CapsuleGeometry(0.05, 0.12, 4, 10), piel, [0, -0.43, 0.06], { rot: [Math.PI / 2, 0, 0], grueso: 0.08 });
+    const cadera = hueso(cuerpo, [s * 0.095, 0.95, 0], 0.075, 0.3, o.pantalon ?? piel);
+    const rodilla = hueso(cadera, [0, -0.43, 0], 0.062, 0.32, o.pantalon ?? piel);
+    redondo(rodilla, new THREE.CapsuleGeometry(0.05, 0.12, 4, 10), o.pantalon ? "#3a2c24" : piel, [0, -0.43, 0.06], { rot: [Math.PI / 2, 0, 0], grueso: 0.08 });
     return { cadera, rodilla };
   });
 
   // faldita egipcia (más ancha abajo) y cinturón
-  redondo(cuerpo, torno([[0.17, 0.62], [0.255, 0.64], [0.235, 0.8], [0.19, 0.95], [0.16, 1.03], [0, 1.03]]), ropa, [0, 0, 0], { grueso: 0.03 });
+  const perfil: [number, number][] = o.pantalon
+    ? [[0.175, 0.8], [0.2, 0.82], [0.19, 0.95], [0.16, 1.03], [0, 1.03]]
+    : [[0.17, 0.62], [0.255, 0.64], [0.235, 0.8], [0.19, 0.95], [0.16, 1.03], [0, 1.03]];
+  redondo(cuerpo, torno(perfil), o.pantalon ?? ropa, [0, 0, 0], { grueso: 0.03 });
   redondo(cuerpo, new THREE.TorusGeometry(0.165, 0.025, 8, 24), o.faraon ? "#f0c541" : "#d8c9a6", [0, 1.0, 0], { rot: [Math.PI / 2, 0, 0], grueso: 0.1 });
   if (o.faraon) {
     const del = new THREE.BoxGeometry(0.16, 0.3, 0.03);
@@ -100,9 +106,9 @@ export const crearHumano = (o: OpcionesHumano): Humano => {
 
   // brazos: hombro, codo y mano
   const brazos = [-1, 1].map((s) => {
-    const hombro = hueso(cuerpo, [s * 0.235, 1.42, 0], 0.055, 0.22, piel);
+    const hombro = hueso(cuerpo, [s * 0.235, 1.42, 0], 0.055, 0.22, o.mangas ?? piel);
     hombro.rotation.z = s * 0.08;
-    const codo = hueso(hombro, [0, -0.3, 0], 0.048, 0.2, piel);
+    const codo = hueso(hombro, [0, -0.3, 0], 0.048, 0.2, o.mangas ?? piel);
     const mano = new THREE.Group();
     mano.position.set(0, -0.28, 0);
     redondo(mano, new THREE.SphereGeometry(0.052, 14, 10), piel, [0, -0.03, 0], { esc: [0.8, 1.15, 0.6], grueso: 0.08 });
@@ -140,6 +146,16 @@ export const crearHumano = (o: OpcionesHumano): Humano => {
     }
   });
   redondo(cabeza, new THREE.SphereGeometry(0.02, 12, 8), oscurecer(piel, 0.93), [0, -0.018, 0.122], { esc: [0.85, 1.25, 1], grueso: 0.1 });
+  if (o.gafas) {
+    [-1, 1].forEach((s) => {
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0045, 6, 20), tinta);
+      aro.position.set(s * 0.043, 0.01, 0.122);
+      cabeza.add(aro);
+    });
+    const puente = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.005, 0.005), tinta);
+    puente.position.set(0, 0.014, 0.126);
+    cabeza.add(puente);
+  }
   const boca = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.004, 6, 16, Math.PI), new THREE.MeshBasicMaterial({ color: "#7a3a2c" }));
   boca.rotation.z = Math.PI;
   boca.position.set(0, -0.052, 0.112);
