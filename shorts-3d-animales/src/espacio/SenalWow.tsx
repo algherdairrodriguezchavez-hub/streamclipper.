@@ -81,10 +81,10 @@ const PLANOS: Record<PlanoWow, Toma> = {
 };
 
 // ---------------------------------------------------------------- cámara (con cortes entre decorados)
-type Paso = { t: number; toma: Toma; corte: boolean };
-const enSala = (toma: Toma) => toma.mira[0] > SX / 2;
+export type Paso = { t: number; toma: Toma; corte: boolean };
+export const enSala = (toma: Toma) => toma.mira[0] > SX / 2;
 
-const posCam = (lista: Paso[], t: number) => {
+export const posCam = (lista: Paso[], t: number) => {
   let k = 0;
   while (k + 1 < lista.length && lista[k + 1].t <= t) k++;
   const b = lista[k];
@@ -100,7 +100,7 @@ const posCam = (lista: Paso[], t: number) => {
   return { pos, mira: new THREE.Vector3(...mira), sala: enSala(b.toma) };
 };
 
-const camaraDe = (c: { pos: THREE.Vector3; mira: THREE.Vector3 }) => {
+export const camaraDe = (c: { pos: THREE.Vector3; mira: THREE.Vector3 }) => {
   const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 500);
   cam.position.copy(c.pos);
   cam.lookAt(c.mira);
@@ -109,18 +109,18 @@ const camaraDe = (c: { pos: THREE.Vector3; mira: THREE.Vector3 }) => {
   return cam;
 };
 
-const proyectar = (cam: THREE.PerspectiveCamera, p: V3) => {
+export const proyectar = (cam: THREE.PerspectiveCamera, p: V3) => {
   const v = new THREE.Vector3(...p).project(cam);
   return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H, delante: v.z < 1 };
 };
 
 // ---------------------------------------------------------------- materiales y texturas
-const brillo = (color: string, opacidad = 1) =>
+export const brillo = (color: string, opacidad = 1) =>
   new THREE.MeshBasicMaterial({ color, transparent: opacidad < 1, opacity: opacidad, depthWrite: opacidad >= 1, toneMapped: false });
-const halo = (color: string, opacidad: number) =>
+export const halo = (color: string, opacidad: number) =>
   new THREE.MeshBasicMaterial({ color, transparent: true, opacity: opacidad, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide });
 
-const lienzo = (w: number, h: number, pinta: (x: CanvasRenderingContext2D) => void, rep: [number, number] = [1, 1]) => {
+export const lienzo = (w: number, h: number, pinta: (x: CanvasRenderingContext2D) => void, rep: [number, number] = [1, 1]) => {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -922,7 +922,7 @@ const Escena: React.FC<{ hechos: Hecho[]; mundo: Mundo; lista: Paso[]; fin: numb
 };
 
 // ---------------------------------------------------------------- la nota del final (el canal)
-const NotaCanal: React.FC<{ t: number; desde: number; canal: { nombre: string; usuario: string } }> = ({ t, desde, canal }) => {
+export const NotaCanal: React.FC<{ t: number; desde: number; canal: { nombre: string; usuario: string } }> = ({ t, desde, canal }) => {
   if (t < desde) return null;
   const s = (d: number) => interpolate(t, [desde + d, desde + d + 0.35], [0.3, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
   const o = interpolate(t, [desde, desde + 0.4], [0, 1], clamp);

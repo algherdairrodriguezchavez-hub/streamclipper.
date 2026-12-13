@@ -42,6 +42,7 @@ export type OpcionesHumano = {
   pantalon?: string; // pantalón largo (en vez de piernas desnudas y faldita)
   mangas?: string; // mangas largas
   gafas?: boolean;
+  gorro?: string; // gorro de lana con pompón
 };
 
 export type Humano = {
@@ -173,6 +174,11 @@ export const crearHumano = (o: OpcionesHumano): Humano => {
   } else {
     // pelo corto: casquete que deja ver la frente
     redondo(cabeza, new THREE.SphereGeometry(0.128, 22, 16), o.pelo ?? "#22201e", [0, 0.032, -0.03], { esc: [0.93, 0.98, 1.0], grueso: 0.04 });
+    if (o.gorro) {
+      redondo(cabeza, new THREE.SphereGeometry(0.138, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), o.gorro, [0, 0.045, -0.02], { esc: [0.95, 1.05, 1.0], grueso: 0.04 });
+      redondo(cabeza, new THREE.TorusGeometry(0.128, 0.022, 8, 24), "#f4f3ee", [0, 0.05, -0.02], { rot: [Math.PI / 2, 0, 0], esc: [0.97, 1.03, 1], grueso: 0.08 });
+      redondo(cabeza, new THREE.SphereGeometry(0.04, 12, 8), "#f4f3ee", [0, 0.19, -0.02], { grueso: 0.1 });
+    }
   }
 
   return { g, cuerpo, piernas, brazos, cabeza };
